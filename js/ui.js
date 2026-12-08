@@ -24,6 +24,32 @@
     });
 
     initTimeline();
+    showIntroHint();
+
+    // One-time hint for first-time visitors (e.g. arriving from a QR code).
+    // Fades on its own, or as soon as they touch the map or a panel.
+    function showIntroHint() {
+        var hint = document.getElementById('intro-hint');
+        if (!hint) return;
+        try {
+            if (localStorage.getItem('introHintSeen')) return;
+            localStorage.setItem('introHintSeen', '1');
+        } catch (e) { /* storage blocked: show it anyway */ }
+
+        hint.hidden = false;
+        requestAnimationFrame(function () {
+            hint.classList.add('is-visible');
+        });
+
+        var timer = setTimeout(hide, 6000);
+        function hide() {
+            clearTimeout(timer);
+            hint.classList.remove('is-visible');
+            setTimeout(function () { hint.hidden = true; }, 500);
+            document.removeEventListener('pointerdown', hide, true);
+        }
+        document.addEventListener('pointerdown', hide, true);
+    }
 
     function eventYear(date) {
         var match = String(date).match(/(\d{4})$/);
@@ -53,6 +79,23 @@
             entry.innerHTML =
                 '<time class="timeline-item-date">' + item.date + '</time>' +
                 '<p class="timeline-item-text">' + item.text + '</p>';
+
+            if (item.place && typeof focusPlace === 'function') {
+                var go = document.createElement('button');
+                go.type = 'button';
+                go.className = 'timeline-item-map';
+                go.innerHTML =
+                    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+                    '<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/>' +
+                    '<circle cx="12" cy="10" r="2.2"/></svg>' +
+                    '<span>Στον χάρτη</span>';
+                go.setAttribute('aria-label', 'Δείξε στον χάρτη: ' + item.date);
+                go.addEventListener('click', function () {
+                    focusPlace(item.place, item.zoom);
+                });
+                entry.appendChild(go);
+            }
+
             list.appendChild(entry);
         });
 

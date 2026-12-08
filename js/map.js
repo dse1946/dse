@@ -2,11 +2,31 @@ function lngLat(coords) {
     return [coords[1], coords[0]];
 }
 
+// Space the header (top) and the panels (bottom) cover, so fitted views
+// land in the part of the map people can actually see.
+function viewPadding() {
+    var header = document.querySelector('.header');
+    var hud = document.getElementById('hud');
+    var top = header ? header.getBoundingClientRect().bottom : 0;
+    var bottom = hud ? window.innerHeight - hud.getBoundingClientRect().top : 0;
+    return { top: top + 16, bottom: bottom + 16, left: 16, right: 16 };
+}
+
+// Opening view: the three operational zones and the headquarters
+// (Γράμμος–Βίτσι down to the Peloponnese), fitted to the visitor's screen.
+// Outlying points such as Evros or the islands are a pan away.
+function theatreBounds() {
+    var bounds = new maplibregl.LngLatBounds();
+    zones.forEach(function (z) { z.coords.forEach(function (c) { bounds.extend(lngLat(c)); }); });
+    headquarters.forEach(function (h) { bounds.extend(lngLat(h.coords)); });
+    return bounds;
+}
+
 var map = new maplibregl.Map({
     container: 'map',
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: lngLat([39.0, 22.0]),
-    zoom: 6.8,
+    bounds: theatreBounds(),
+    fitBoundsOptions: { padding: viewPadding() },
     maxPitch: 0,
     attributionControl: false
 });
@@ -45,10 +65,59 @@ map.dragRotate.disable();
 map.touchZoomRotate.disableRotation();
 
 function showPopup(lngLatPos, html) {
-    new maplibregl.Popup({ offset: 12, closeButton: true })
+    new maplibregl.Popup({ offset: 14, closeButton: true, maxWidth: '280px' })
         .setLngLat(lngLatPos)
         .setHTML(html)
         .addTo(map);
+}
+
+function popupHtml(title, kicker, text) {
+    return (kicker ? '<span class="popup-kicker">' + kicker + '</span>' : '') +
+        '<strong class="popup-title">' + title + '</strong>' +
+        (text ? '<p class="popup-text">' + text + '</p>' : '');
+}
+
+// Show every map label in Greek where the map data has a Greek name,
+// instead of the default "Latin / Greek" pair.
+function useGreekLabels() {
+    var greek = ['coalesce', ['get', 'name:el'], ['get', 'name']];
+    (map.getStyle().layers || []).forEach(function (layer) {
+        if (layer.type !== 'symbol' || !layer.layout || !layer.layout['text-field']) return;
+        if (JSON.stringify(layer.layout['text-field']).indexOf('name') === -1) return; // keep road numbers
+        map.setLayoutProperty(layer.id, 'text-field', greek);
+    });
+}
+
+// Start the map credits collapsed to the small (i) button.
+function collapseAttribution() {
+    var attrib = document.querySelector('.maplibregl-ctrl-attrib');
+    if (!attrib) return;
+    attrib.classList.remove('maplibregl-compact-show');
+    attrib.removeAttribute('open');
+}
+
+// Fly to a place from the timeline and mark it briefly.
+var focusMarker = null;
+function focusPlace(coords, zoom) {
+    var target = lngLat(coords);
+    map.flyTo({
+        center: target,
+        zoom: zoom || 8.5,
+        padding: viewPadding(),
+        speed: 1.4,
+        essential: true
+    });
+
+    if (!focusMarker) {
+        var el = document.createElement('div');
+        el.className = 'focus-marker';
+        focusMarker = new maplibregl.Marker({ element: el, anchor: 'center' });
+    }
+    focusMarker.setLngLat(target).addTo(map);
+    var el2 = focusMarker.getElement();
+    el2.classList.remove('is-pinging');
+    void el2.offsetWidth; // restart the animation
+    el2.classList.add('is-pinging');
 }
 
 function addMarker(coords, className, html) {
@@ -75,6 +144,9 @@ function firstLabelLayerId() {
 }
 
 map.on('load', function () {
+    useGreekLabels();
+    collapseAttribution();
+
     map.addSource('terrain', {
         type: 'raster-dem',
         tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -159,7 +231,7 @@ map.on('load', function () {
     });
 
     map.on('click', 'zones-fill', function (e) {
-        showPopup(e.lngLat, '<b>' + e.features[0].properties.name + '</b>');
+        showPopup(e.lngLat, popupHtml(e.features[0].properties.name, 'Επιχειρησιακή ζώνη'));
     });
 
     map.on('mouseenter', 'zones-fill', function () {
@@ -173,7 +245,7 @@ map.on('load', function () {
 
 events.forEach(function (e) {
     var className = e.type === 'battle' ? 'marker-battle' : 'marker-event';
-    var html = '<b>' + e.title + '</b><br><br>' + e.text;
+    var html = popupHtml(e.title, e.type === 'battle' ? 'Μάχη' : 'Ιστορικό γεγονός', e.text);
 
     if (e.type === 'battle') {
         var battle = document.createElement('div');
@@ -192,7 +264,7 @@ events.forEach(function (e) {
 });
 
 headquarters.forEach(function (hq) {
-    addMarker(hq.coords, 'marker-hq', '<b>' + hq.name + '</b><br>' + hq.text);
+    addMarker(hq.coords, 'marker-hq', popupHtml(hq.name, 'Αρχηγείο', hq.text));
 });
 
 var formationClass = {
@@ -203,6 +275,14 @@ var formationClass = {
     staff: 'marker-staff'
 };
 
+var formationKind = {
+    division: 'Μεραρχία',
+    brigade: 'Ταξιαρχία',
+    independent: 'Ανεξάρτητο τμήμα',
+    battalion: 'Τάγμα',
+    staff: 'Επιτελική υπηρεσία'
+};
+
 formations.forEach(function (f) {
-    addMarker(f.coords, formationClass[f.type], '<b>' + f.name + '</b>');
+    addMarker(f.coords, formationClass[f.type], popupHtml(f.name, formationKind[f.type]));
 });
