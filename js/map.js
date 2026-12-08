@@ -88,6 +88,25 @@ function useGreekLabels() {
     });
 }
 
+// Strip the modern layer of the base map (motorways, road numbers, shops,
+// airports, buildings...) so it reads like a period campaign map.
+// Main roads stay as faint brown lines for orientation.
+var HIDDEN_LAYER = /^(poi_|airport|aeroway_|highway-|road_shield|road_one_way|building|landuse_|road_area_pattern|tunnel_|park)|motorway|_rail|service_track|path_pedestrian|_link|road_minor|bridge_street/;
+var FAINT_ROAD = /(road|bridge)_(trunk_primary|secondary_tertiary)$/;
+
+function usePeriodMap() {
+    (map.getStyle().layers || []).forEach(function (layer) {
+        if (HIDDEN_LAYER.test(layer.id)) {
+            map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } else if (/_casing$/.test(layer.id) && layer['source-layer'] === 'transportation') {
+            map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } else if (FAINT_ROAD.test(layer.id)) {
+            map.setPaintProperty(layer.id, 'line-color', '#a8875c');
+            map.setPaintProperty(layer.id, 'line-opacity', 0.35);
+        }
+    });
+}
+
 // Start the map credits collapsed to the small (i) button.
 function collapseAttribution() {
     var attrib = document.querySelector('.maplibregl-ctrl-attrib');
@@ -120,9 +139,14 @@ function focusPlace(coords, zoom) {
     el2.classList.add('is-pinging');
 }
 
-function addMarker(coords, className, html) {
+// Each marker is a 32px tap area (.marker) around the small visible shape.
+function addMarker(coords, className, html, glyph) {
     var el = document.createElement('div');
-    el.className = className;
+    el.className = 'marker';
+    var shape = document.createElement('span');
+    shape.className = className;
+    if (glyph) shape.textContent = glyph;
+    el.appendChild(shape);
     el.addEventListener('click', function (e) {
         e.stopPropagation();
         showPopup(lngLat(coords), html);
@@ -145,6 +169,7 @@ function firstLabelLayerId() {
 
 map.on('load', function () {
     useGreekLabels();
+    usePeriodMap();
     collapseAttribution();
 
     map.addSource('terrain', {
@@ -216,17 +241,59 @@ map.on('load', function () {
         source: 'zones',
         paint: {
             'fill-color': '#cc0000',
-            'fill-opacity': 0
+            'fill-opacity': 0.07
         }
-    });
+    }, firstLabelLayerId());
 
     map.addLayer({
         id: 'zones-line',
         type: 'line',
         source: 'zones',
         paint: {
-            'line-color': '#cc0000',
-            'line-width': 2
+            'line-color': '#b31b1b',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.5, 9, 2.5],
+            'line-opacity': 0.85
+        }
+    }, firstLabelLayerId());
+
+    // Zone names written across each zone, in Greek capitals without accents.
+    function greekCaps(text) {
+        return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+    }
+
+    map.addSource('zone-labels', {
+        type: 'geojson',
+        data: {
+            type: 'FeatureCollection',
+            features: zones.map(function (zone) {
+                var lat = 0, lng = 0;
+                zone.coords.forEach(function (c) { lat += c[0]; lng += c[1]; });
+                return {
+                    type: 'Feature',
+                    properties: { label: greekCaps(zone.name) },
+                    geometry: { type: 'Point', coordinates: [lng / zone.coords.length, lat / zone.coords.length] }
+                };
+            })
+        }
+    });
+
+    map.addLayer({
+        id: 'zones-label',
+        type: 'symbol',
+        source: 'zone-labels',
+        layout: {
+            'text-field': ['get', 'label'],
+            'text-font': ['Noto Sans Italic'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 9, 14],
+            'text-letter-spacing': 0.18,
+            'text-max-width': 8,
+            'text-allow-overlap': true
+        },
+        paint: {
+            'text-color': '#8f1515',
+            'text-opacity': 0.8,
+            'text-halo-color': 'rgba(255, 243, 220, 0.85)',
+            'text-halo-width': 1.4
         }
     });
 
@@ -247,20 +314,7 @@ events.forEach(function (e) {
     var className = e.type === 'battle' ? 'marker-battle' : 'marker-event';
     var html = popupHtml(e.title, e.type === 'battle' ? 'Μάχη' : 'Ιστορικό γεγονός', e.text);
 
-    if (e.type === 'battle') {
-        var battle = document.createElement('div');
-        battle.className = className;
-        battle.textContent = '✖';
-        battle.addEventListener('click', function (evt) {
-            evt.stopPropagation();
-            showPopup(lngLat(e.coords), html);
-        });
-        new maplibregl.Marker({ element: battle, anchor: 'center' })
-            .setLngLat(lngLat(e.coords))
-            .addTo(map);
-    } else {
-        addMarker(e.coords, className, html);
-    }
+    addMarker(e.coords, className, html, e.type === 'battle' ? '✖' : '');
 });
 
 headquarters.forEach(function (hq) {
