@@ -64,8 +64,11 @@ map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-rig
 map.dragRotate.disable();
 map.touchZoomRotate.disableRotation();
 
+// Only one popup at a time: opening a new one closes the previous.
+var activePopup = null;
 function showPopup(lngLatPos, html) {
-    new maplibregl.Popup({ offset: 14, closeButton: true, maxWidth: '280px' })
+    if (activePopup) activePopup.remove();
+    activePopup = new maplibregl.Popup({ offset: 14, closeButton: true, maxWidth: '280px' })
         .setLngLat(lngLatPos)
         .setHTML(html)
         .addTo(map);
