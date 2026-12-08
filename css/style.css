@@ -51,6 +51,84 @@ html, body {
     pointer-events: none;
 }
 
+.game-ctrl {
+    position: relative;
+    background: rgba(22, 14, 14, 0.94);
+    border: 1px solid #6a1c1c;
+    border-radius: 2px;
+}
+
+.game-ctrl-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: #efe8dc;
+    text-decoration: none;
+}
+
+.game-ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.game-ctrl-btn:focus-visible {
+    outline: 2px solid #c9a227;
+    outline-offset: -2px;
+}
+
+.game-ctrl svg {
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+    fill: none;
+    stroke: #c9a227;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Radio signal: two arcs pulse out from the antenna, then a short pause */
+.game-wave {
+    opacity: 0;
+    stroke: #f0c94a;
+    stroke-width: 1.9;
+    animation: game-signal 3s ease-in-out infinite;
+}
+
+.game-wave-2 {
+    animation-delay: 0.3s;
+}
+
+@keyframes game-signal {
+    0%   { opacity: 0; }
+    10%  { opacity: 1; }
+    45%  { opacity: 1; }
+    65%  { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+/* Once the last arc is lit, a soft ring radiates from the button's edges.
+   Same 3s cycle as the arcs, so the two stay in step. */
+.game-ctrl::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 3px;
+    pointer-events: none;
+    /* An outer box-shadow is never painted inside the box, so the filled
+       pulse grows outward from the button's edges and leaves the button itself alone. */
+    animation: game-ring 3s ease-out infinite;
+}
+
+@keyframes game-ring {
+    0%, 20% { box-shadow: 0 0 0 0    rgba(212, 58, 58, 0); }
+    22%     { box-shadow: 0 0 0 0    rgba(212, 58, 58, 0.75); }
+    60%     { box-shadow: 0 0 0 14px rgba(212, 58, 58, 0); }
+    100%    { box-shadow: 0 0 0 14px rgba(212, 58, 58, 0); }
+}
+
 .hud {
     position: absolute;
     left: 8px;
@@ -460,6 +538,16 @@ html, body {
         height: 44px;
     }
 
+    .game-ctrl-btn {
+        width: 29px;
+        height: 29px;
+    }
+
+    .game-ctrl svg {
+        width: 19px;
+        height: 19px;
+    }
+
     .hud {
         left: 8px;
         right: 8px;
@@ -494,5 +582,14 @@ html, body {
     .sheet-fold,
     .sheet-chevron {
         transition: none;
+    }
+
+    .game-wave {
+        animation: none;
+        opacity: 0.8;
+    }
+
+    .game-ctrl::after {
+        animation: none;
     }
 }
