@@ -5,6 +5,16 @@
     <title>ΔΣΕ - Ιστορική Διαδρομή</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#2a1212">
+    <meta name="description" content="Διαδραστικός χάρτης και χρονολόγιο του Δημοκρατικού Στρατού Ελλάδας, 1946–1949.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ΔΣΕ – Ιστορική Διαδρομή 1946–1949">
+    <meta property="og:description" content="Διαδραστικός χάρτης και χρονολόγιο του Δημοκρατικού Στρατού Ελλάδας.">
+    <meta property="og:image" content="img/dse-badge.png">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon" type="image/png" href="img/dse-badge.png">
+    <link rel="apple-touch-icon" href="img/dse-badge.png">
 
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" />
     <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=GFS+Neohellenic:wght@400;700&display=swap" rel="stylesheet">
@@ -13,10 +23,17 @@
 <body>
     <header class="header">
         <img class="header-badge" src="img/dse-badge.png" alt="Έμβλημα ΔΣΕ">
-        <span>Δημοκρατικός Στρατός Ελλάδας (1946–1949)</span>
+        <span class="header-text">
+            <span class="header-title">Δημοκρατικός Στρατός Ελλάδας</span>
+            <span class="header-years">1946–1949</span>
+        </span>
     </header>
 
     <div id="map"></div>
+
+    <p class="intro-hint" id="intro-hint" role="status" hidden>
+        Πάτησε τα σημάδια στον χάρτη ή άνοιξε το χρονολόγιο
+    </p>
 
     <aside class="hud" id="hud">
         <section class="sheet" data-sheet="context">
@@ -26,7 +43,12 @@
                 aria-expanded="false"
                 aria-controls="sheet-context"
             >
-                <span class="sheet-title">Ιστορικό πλαίσιο</span>
+                <span class="sheet-title">
+                    <svg class="sheet-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>
+                    </svg>
+                    Ιστορικό πλαίσιο
+                </span>
                 <span class="sheet-chevron" aria-hidden="true"></span>
             </button>
             <div class="sheet-fold" id="sheet-context">
@@ -54,7 +76,12 @@
                 aria-expanded="false"
                 aria-controls="sheet-legend"
             >
-                <span class="sheet-title">Υπόμνημα</span>
+                <span class="sheet-title">
+                    <svg class="sheet-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/>
+                    </svg>
+                    Υπόμνημα
+                </span>
                 <span class="sheet-chevron" aria-hidden="true"></span>
             </button>
             <div class="sheet-fold" id="sheet-legend">
