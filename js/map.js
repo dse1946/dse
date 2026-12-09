@@ -33,33 +33,7 @@ var map = new maplibregl.Map({
 
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
 
-var GAME_URL = 'https://asyrmatistes.pages.dev/';
-var GAME_LABEL = 'Παιχνίδι: Σήμα από το Βουνό';
 
-map.addControl({
-    onAdd: function () {
-        var el = document.createElement('div');
-        el.className = 'maplibregl-ctrl game-ctrl';
-        el.innerHTML =
-            '<a class="game-ctrl-btn" href="' + GAME_URL + '" target="_blank" rel="noopener" ' +
-            'title="' + GAME_LABEL + '" aria-label="' + GAME_LABEL + ' (νέα καρτέλα)">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-            // signal waves radiating from the antenna tip
-            '<path class="game-wave game-wave-1" d="M5.1 5.28A3 3 0 0 1 7.22 1.6"/>' +
-            '<path class="game-wave game-wave-2" d="M3.17 5.79A5 5 0 0 1 6.71 -0.33"/>' +
-            // radio set
-            '<path d="M8 4.5l7 4"/>' +
-            '<rect x="4" y="9" width="16" height="11" rx="1.5"/>' +
-            '<circle cx="9" cy="14.5" r="2.5"/>' +
-            '<path d="M14 13h3M14 16h3"/>' +
-            '</svg></a>';
-        this._el = el;
-        return el;
-    },
-    onRemove: function () {
-        this._el.remove();
-    }
-}, 'top-left');
 map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 map.dragRotate.disable();
 map.touchZoomRotate.disableRotation();
