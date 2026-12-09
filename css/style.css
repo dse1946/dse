@@ -115,42 +115,87 @@ html, body {
     100% { box-shadow: 0 0 0 18px rgba(212, 58, 58, 0); }
 }
 
-.game-ctrl {
-    position: relative;
-    background: rgba(22, 14, 14, 0.94);
-    border: 1px solid #6a1c1c;
+/* ---- Game banner (top of the bottom panel stack) ---- */
+.game-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 14px 8px 8px;
+    background: linear-gradient(100deg, rgba(122, 20, 20, 0.92), rgba(70, 14, 14, 0.9));
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    border: 1px solid #9b2b2b;
+    border-left: 3px solid #c9a227;
     border-radius: 2px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    color: #fff3dc;
+    text-decoration: none;
+    transition: filter 0.2s ease;
 }
 
-.game-ctrl-btn {
+.game-banner:hover {
+    filter: brightness(1.12);
+}
+
+.game-banner:focus-visible {
+    outline: 2px solid #c9a227;
+    outline-offset: 2px;
+}
+
+.game-banner-icon {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    color: #efe8dc;
-    text-decoration: none;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: rgba(22, 14, 14, 0.85);
+    border: 1px solid #6a1c1c;
+    border-radius: 2px;
 }
 
-.game-ctrl-btn:hover {
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.game-ctrl-btn:focus-visible {
-    outline: 2px solid #c9a227;
-    outline-offset: -2px;
-}
-
-.game-ctrl svg {
-    width: 20px;
-    height: 20px;
+.game-banner-icon svg {
+    width: 24px;
+    height: 24px;
     overflow: visible;
     fill: none;
     stroke: #c9a227;
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+.game-banner-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.game-banner-title {
+    font-family: 'GFS Didot', 'Noto Serif', serif;
+    font-size: 16px;
+}
+
+.game-banner-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f0c94a;
+}
+
+.game-banner-arrow {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-top: 2px solid #f0c94a;
+    border-right: 2px solid #f0c94a;
+    transform: rotate(45deg);
+    margin-right: 4px;
 }
 
 /* Radio signal: two arcs pulse out from the antenna, then a short pause */
@@ -173,24 +218,23 @@ html, body {
     100% { opacity: 0; }
 }
 
-/* Once the last arc is lit, a soft ring radiates from the button's edges.
-   Same 3s cycle as the arcs, so the two stay in step. */
-.game-ctrl::after {
+/* Once the last arc is lit, a red pulse radiates from the icon box's edges.
+   Same 3s cycle as the arcs. An outer box-shadow is never painted inside the
+   box, so only the area around the icon lights up. */
+.game-banner-icon::after {
     content: '';
     position: absolute;
     inset: -1px;
     border-radius: 3px;
     pointer-events: none;
-    /* An outer box-shadow is never painted inside the box, so the filled
-       pulse grows outward from the button's edges and leaves the button itself alone. */
     animation: game-ring 3s ease-out infinite;
 }
 
 @keyframes game-ring {
-    0%, 20% { box-shadow: 0 0 0 0    rgba(212, 58, 58, 0); }
-    22%     { box-shadow: 0 0 0 0    rgba(212, 58, 58, 0.75); }
-    60%     { box-shadow: 0 0 0 14px rgba(212, 58, 58, 0); }
-    100%    { box-shadow: 0 0 0 14px rgba(212, 58, 58, 0); }
+    0%, 20% { box-shadow: 0 0 0 0   rgba(240, 201, 74, 0); }
+    22%     { box-shadow: 0 0 0 0   rgba(240, 201, 74, 0.6); }
+    60%     { box-shadow: 0 0 0 8px rgba(240, 201, 74, 0); }
+    100%    { box-shadow: 0 0 0 8px rgba(240, 201, 74, 0); }
 }
 
 .hud {
@@ -514,7 +558,7 @@ html, body {
 }
 
 .maplibregl-ctrl-bottom-right {
-    bottom: calc(116px + env(safe-area-inset-bottom));
+    bottom: calc(190px + env(safe-area-inset-bottom));
     right: 8px;
 }
 
@@ -714,15 +758,6 @@ html, body {
         height: 44px;
     }
 
-    .game-ctrl-btn {
-        width: 29px;
-        height: 29px;
-    }
-
-    .game-ctrl svg {
-        width: 19px;
-        height: 19px;
-    }
 
     .hud {
         left: 8px;
@@ -744,7 +779,7 @@ html, body {
     }
 
     .maplibregl-ctrl-bottom-right {
-        bottom: 116px;
+        bottom: 190px;
         right: 8px;
     }
 
@@ -770,7 +805,7 @@ html, body {
         opacity: 0.8;
     }
 
-    .game-ctrl::after {
+    .game-banner-icon::after {
         animation: none;
     }
 }
