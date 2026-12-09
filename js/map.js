@@ -22,8 +22,13 @@ function theatreBounds() {
     return bounds;
 }
 
+// Phones with 3x screens would otherwise render the map at 3x resolution,
+// which is the single biggest cause of lag; 2x is visually the same.
+var isPhone = window.matchMedia('(pointer: coarse)').matches;
+
 var map = new maplibregl.Map({
     container: 'map',
+    pixelRatio: Math.min(window.devicePixelRatio || 1, isPhone ? 2 : 3),
     style: 'https://tiles.openfreemap.org/styles/liberty',
     bounds: theatreBounds(),
     fitBoundsOptions: { padding: viewPadding() },
@@ -144,7 +149,16 @@ function firstLabelLayerId() {
     return undefined;
 }
 
-map.on('load', function () {
+// 'style.load' fires as soon as the map style is in, before any tiles are
+// drawn, so visitors never see the plain modern map flash first.
+map.once('load', collapseAttribution);
+
+// Marker outlines use a CSS filter, which is costly to redraw on every
+// frame of a pan or zoom; drop it while the map moves, restore when still.
+map.on('movestart', function () { map.getContainer().classList.add('is-moving'); });
+map.on('moveend', function () { map.getContainer().classList.remove('is-moving'); });
+
+map.once('style.load', function () {
     useGreekLabels();
     usePeriodMap();
     collapseAttribution();

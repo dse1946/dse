@@ -16,9 +16,8 @@ html, body {
     background: #e8dfc8;
 }
 
-.maplibregl-canvas {
-    filter: sepia(0.18) saturate(1.08) hue-rotate(-8deg) contrast(1.03);
-}
+/* Warm sepia tint on the map. A filter on the whole map canvas is redrawn on
+   every frame, so it is desktop-only (see the pointer: fine block below). */
 
 .header-badge {
     width: 28px;
@@ -36,9 +35,7 @@ html, body {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: rgba(22, 14, 14, 0.8);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
+    background: rgba(22, 14, 14, 0.93);
     border: 1px solid #6a1c1c;
     border-top: 2px solid #9b2b2b;
     padding: 8px 12px;
@@ -123,8 +120,6 @@ html, body {
     min-height: 58px;
     padding: 8px 14px 8px 8px;
     background: linear-gradient(100deg, rgba(122, 20, 20, 0.92), rgba(70, 14, 14, 0.9));
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
     border: 1px solid #9b2b2b;
     border-left: 3px solid #c9a227;
     border-radius: 2px;
@@ -218,23 +213,27 @@ html, body {
     100% { opacity: 0; }
 }
 
-/* Once the last arc is lit, a red pulse radiates from the icon box's edges.
-   Same 3s cycle as the arcs. An outer box-shadow is never painted inside the
-   box, so only the area around the icon lights up. */
+/* Once the last arc is lit, a gold pulse radiates from the icon box's edges.
+   Same 3s cycle as the arcs. The band is a fixed outer box-shadow (never
+   painted inside the box); only transform and opacity animate, which phones
+   handle on the GPU without repainting. */
 .game-banner-icon::after {
     content: '';
     position: absolute;
     inset: -1px;
     border-radius: 3px;
+    box-shadow: 0 0 0 4px rgba(240, 201, 74, 0.55);
     pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
     animation: game-ring 3s ease-out infinite;
 }
 
 @keyframes game-ring {
-    0%, 20% { box-shadow: 0 0 0 0   rgba(240, 201, 74, 0); }
-    22%     { box-shadow: 0 0 0 0   rgba(240, 201, 74, 0.6); }
-    60%     { box-shadow: 0 0 0 8px rgba(240, 201, 74, 0); }
-    100%    { box-shadow: 0 0 0 8px rgba(240, 201, 74, 0); }
+    0%, 20% { transform: scale(1);    opacity: 0; }
+    22%     { transform: scale(1);    opacity: 1; }
+    60%     { transform: scale(1.3);  opacity: 0; }
+    100%    { transform: scale(1.3);  opacity: 0; }
 }
 
 .hud {
@@ -251,9 +250,7 @@ html, body {
 }
 
 .sheet {
-    background: rgba(22, 14, 14, 0.82);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
+    background: rgba(22, 14, 14, 0.93);
     border: 1px solid #6a1c1c;
     border-left: 3px solid #9b2b2b;
     border-radius: 2px;
@@ -664,6 +661,10 @@ html, body {
         drop-shadow(0 1px 2px rgba(40, 10, 10, 0.55));
 }
 
+.is-moving .marker {
+    filter: none;
+}
+
 .marker:hover > span {
     transform: scale(1.18);
 }
@@ -786,6 +787,25 @@ html, body {
     .maplibregl-ctrl-group button {
         width: 29px !important;
         height: 29px !important;
+    }
+}
+
+/* Desktop only: effects that are cheap on a computer but make phones lag */
+@media (hover: hover) and (pointer: fine) {
+    .maplibregl-canvas {
+        filter: sepia(0.18) saturate(1.08) hue-rotate(-8deg) contrast(1.03);
+    }
+
+    .header,
+    .sheet,
+    .game-banner {
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        backdrop-filter: blur(10px) saturate(1.2);
+    }
+
+    .header,
+    .sheet {
+        background: rgba(22, 14, 14, 0.82);
     }
 }
 
